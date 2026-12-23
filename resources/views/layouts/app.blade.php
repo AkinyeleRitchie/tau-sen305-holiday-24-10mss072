@@ -50,7 +50,24 @@
         @yield('content')
     </main>
     <script>
-        window.addEventListener('load', () => setTimeout(() => document.getElementById('preloader').classList.add('done'), Math.max(0, 2000 - performance.now())));
-    </script>
+    (() => {
+        const preloader = document.getElementById('preloader');
+        const reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+        let seen = false;
+        try {
+            seen = sessionStorage.getItem('draftlyHomeSeen');
+            sessionStorage.setItem('draftlyHomeSeen', '1');
+        } catch (e) {}
+
+        if (seen && !reloaded) {
+            preloader.remove();
+            return;
+        }
+        window.addEventListener('load', () => setTimeout(
+            () => preloader.classList.add('done'),
+            Math.max(0, 2000 - performance.now())
+        ));
+    })();
+</script>
 </body>
 </html>
