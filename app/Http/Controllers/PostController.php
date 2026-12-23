@@ -61,6 +61,31 @@ class PostController extends Controller
         return redirect()->route('posts.show', $post)->with('success', 'Post created.');
     }
 
+    public function edit(Post $post)
+    {
+        Gate::authorize('update', $post);
+
+        return view('posts.form', ['post' => $post, 'categories' => Category::orderBy('name')->get()]);
+    }
+
+    public function update(Request $request, Post $post)
+    {
+        Gate::authorize('update', $post);
+        $data = $this->validated($request);
+        $data['published_at'] = $data['status'] === 'published' ? ($post->published_at ?? now()) : null;
+        $post->update($data);
+
+        return redirect()->route('posts.show', $post)->with('success', 'Post updated.');
+    }
+
+    public function destroy(Post $post)
+    {
+        Gate::authorize('delete', $post);
+        $post->delete();
+
+        return redirect()->route('posts.mine')->with('success', 'Post deleted.');
+    }
+
     private function validated(Request $request): array
     {
         return $request->validate([
