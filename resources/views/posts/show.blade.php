@@ -16,10 +16,28 @@
     @endcan
 
     <h2>Comments ({{ $post->comments->count() }})</h2>
+    @auth
+        <form method="POST" action="{{ route('comments.store', $post) }}">
+            @csrf
+            <label for="body">Add a comment</label>
+            <textarea id="body" name="body" rows="3" style="width:100%; padding:.6rem; font:inherit">{{ old('body') }}</textarea>
+            @error('body') <small class="error">{{ $message }}</small> @enderror
+            <button>Post comment</button>
+        </form>
+    @else
+        <p><a href="{{ route('login') }}">Log in</a> to comment.</p>
+    @endauth
+
     @forelse ($post->comments as $comment)
         <p style="border-left:4px solid var(--stone); padding-left:1rem">
             <strong>{{ $comment->user->name }}</strong><br>{{ $comment->body }}
         </p>
+        @can('delete', $comment)
+            <form method="POST" action="{{ route('comments.destroy', $comment) }}" onsubmit="return confirm('Delete this comment?')">
+                @csrf @method('DELETE')
+                <button>Delete comment</button>
+            </form>
+        @endcan
     @empty
         <p>No comments yet.</p>
     @endforelse
