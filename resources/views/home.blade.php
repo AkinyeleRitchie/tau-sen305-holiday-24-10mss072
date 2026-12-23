@@ -3,6 +3,18 @@
 @section('content')
     <h1>Latest posts</h1>
 
+    <form method="GET" action="{{ route('home') }}" style="display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:1.5rem">
+        <input name="search" value="{{ $search }}" placeholder="Search posts..." aria-label="Search posts" style="flex:1; width:auto">
+        <select name="category" aria-label="Category" style="padding:.6rem; border-radius:8px; font:inherit">
+            <option value="">All categories</option>
+            @foreach ($categories as $category)
+                <option value="{{ $category->slug }}" @selected(request('category') === $category->slug)>{{ $category->name }}</option>
+            @endforeach
+        </select>
+        <button>Search</button>
+        <a href="{{ route('home') }}" style="align-self:center">Clear</a>
+    </form>
+
     @forelse ($posts as $post)
         <article style="border:2px solid var(--stone); border-radius:12px; padding:0 1.25rem; margin-bottom:1rem">
             <h2><a href="{{ route('posts.show', $post) }}">{{ $post->title }}</a></h2>
@@ -10,7 +22,7 @@
             <p>{{ Str::limit($post->body, 150) }}</p>
         </article>
     @empty
-        <p>No posts yet.</p>
+        <p>No posts found.</p>
     @endforelse
 
     <p style="display:flex; justify-content:space-between">
