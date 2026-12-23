@@ -3,6 +3,10 @@
 @section('content')
     <h1>Latest posts</h1>
 
+    @auth
+        <p><a href="{{ route('posts.create') }}">+ New post</a> · <a href="{{ route('posts.mine') }}">My posts</a></p>
+    @endauth
+
     <form method="GET" action="{{ route('home') }}" style="display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:1.5rem">
         <input name="search" value="{{ $search }}" placeholder="Search posts..." aria-label="Search posts" style="flex:1; width:auto">
         <select name="category" aria-label="Category" style="padding:.6rem; border-radius:8px; font:inherit">

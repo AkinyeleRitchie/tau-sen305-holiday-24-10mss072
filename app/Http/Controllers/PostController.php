@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Post;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 
 class PostController extends Controller
 {
@@ -35,5 +36,38 @@ class PostController extends Controller
         $post->load(['user', 'category', 'comments.user']);
 
         return view('posts.show', compact('post'));
+    }
+
+    public function mine(Request $request)
+    {
+        $posts = $request->user()->posts()->latest()->paginate(10);
+
+        return view('posts.mine', compact('posts'));
+    }
+
+    public function create()
+    {
+        return view('posts.form', ['post' => new Post, 'categories' => Category::orderBy('name')->get()]);
+    }
+
+    public function store(Request $request)
+    {
+        $data = $this->validated($request);
+        $data['slug'] = Str::slug($data['title']).'-'.Str::lower(Str::random(5));
+        $data['published_at'] = $data['status'] === 'published' ? now() : null;
+
+        $post = $request->user()->posts()->create($data);
+
+        return redirect()->route('posts.show', $post)->with('success', 'Post created.');
+    }
+
+    private function validated(Request $request): array
+    {
+        return $request->validate([
+            'title' => ['required', 'string', 'max:200'],
+            'category_id' => ['required', 'exists:categories,id'],
+            'body' => ['required', 'string'],
+            'status' => ['required', 'in:draft,published'],
+        ]);
     }
 }
