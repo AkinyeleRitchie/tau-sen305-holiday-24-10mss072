@@ -30,7 +30,11 @@
 
     @forelse ($post->comments as $comment)
         <p style="border-left:4px solid var(--stone); padding-left:1rem">
-            <strong>{{ $comment->user->name }}</strong><br>{{ $comment->body }}
+            <strong>{{ $comment->user->name }}</strong>
+                @if ($comment->user_id === $post->user_id)
+                    <span style="background:var(--scarlet); color:var(--white); border-radius:999px; padding:.1rem .6rem; font-size:.75rem; font-weight:700; margin-left:.4rem">Publisher</span>
+                    @endif
+                    <br>{{ $comment->body }}
         </p>
         @can('delete', $comment)
             <form method="POST" action="{{ route('comments.destroy', $comment) }}" onsubmit="return confirm('Delete this comment?')">
