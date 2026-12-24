@@ -31,12 +31,18 @@ class Post extends Model
         });
     }
 
-    // Uploaded picture, or a default cover chosen by category
-    public function coverUrl(): string
+    // Own upload first, otherwise one of the pictures in public/images/defaults
+    public function coverUrl(): ?string
     {
-        return $this->image
-            ? asset('storage/'.$this->image)
-            : asset('images/cover-'.($this->category_id % 5).'.svg');
+        if ($this->image) {
+            return asset('storage/'.$this->image);
+        }
+
+        $defaults = glob(public_path('images/defaults/*.{jpg,jpeg,png,webp}'), GLOB_BRACE);
+
+        return $defaults
+            ? asset('images/defaults/'.rawurlencode(basename($defaults[$this->id % count($defaults)])))
+            : null;
     }
 
     public function user(): BelongsTo

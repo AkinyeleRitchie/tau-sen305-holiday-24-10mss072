@@ -6,7 +6,7 @@
     <a href="{{ route('home') }}">← All posts</a>
     <h1 class="my-3">{{ $post->title }}</h1>
     <small class="text-stone">{{ $post->category->name }} · {{ $post->user->name }} · {{ $post->published_at?->format('M j, Y') }}</small>
-    @if ($post->image)
+    @if ($post->coverUrl())
         <img class="w-100 rounded-4 object-fit-cover mt-3" src="{{ $post->coverUrl() }}" alt="" style="max-height:360px">
     @endif
     <p class="mt-3" style="white-space:pre-line">{{ $post->body }}</p>

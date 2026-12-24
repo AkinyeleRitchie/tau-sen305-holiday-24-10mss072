@@ -27,7 +27,7 @@
         @forelse ($posts as $post)
             <div class="col-md-6">
                 <article class="card h-100 overflow-hidden">
-                    @if ($post->image)
+                    @if ($post->coverUrl())
                         <img class="card-img-top object-fit-cover" src="{{ $post->coverUrl() }}" alt="" height="180" loading="lazy">
                     @endif
                     <div class="card-body">
