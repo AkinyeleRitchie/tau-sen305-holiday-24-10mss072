@@ -16,6 +16,7 @@ class PostResource extends JsonResource
             'body' => $this->body,
             'status' => $this->status,
             'published_at' => $this->published_at,
+            'comments' => CommentResource::collection($this->whenLoaded('comments')),
             'category' => new CategoryResource($this->whenLoaded('category')),
             'author' => $this->whenLoaded('user', fn () => ['id' => $this->user->id, 'name' => $this->user->name]),
         ];

@@ -32,7 +32,7 @@
                     @endif
                     <div class="card-body">
                         <h2 class="h4"><a href="{{ route('posts.show', $post) }}">{{ $post->title }}</a></h2>
-                        <small class="text-stone">{{ $post->category->name }} · {{ $post->user->name }} · {{ $post->published_at?->format('M j, Y') }} · ♥ {{ $post->likes_count }}</small>
+                        <small class="text-stone"><span class="badge rounded-pill text-bg-info">{{ $post->category->name }}</span> {{ $post->user->name }} · {{ $post->published_at?->format('M j, Y') }} · ♥ {{ $post->likes_count }} · {{ $post->comments_count }} {{ Str::plural('comment', $post->comments_count) }}</small>
                         <p class="mt-2 mb-0">{{ Str::limit($post->body, 150) }}</p>
                     </div>
                 </article>

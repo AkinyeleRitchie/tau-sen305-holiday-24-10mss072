@@ -45,7 +45,8 @@ class ApiTest extends TestCase
             'email' => 'tester@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
-        ])->assertCreated()->assertJsonStructure(['access_token']);
+        ])->assertCreated()->assertJsonStructure(['user' => ['id', 'name', 'email'], 'access_token'])
+            ->assertJsonMissingPath('user.password');
 
         $this->postJson('/api/v1/auth/login', [
             'email' => 'tester@example.com',
@@ -122,6 +123,15 @@ class ApiTest extends TestCase
             ->assertForbidden();
         $this->deleteJson("/api/v1/posts/{$post->id}")->assertForbidden();
         $this->deleteJson("/api/v1/comments/{$comment->id}")->assertForbidden();
+    }
+
+    public function test_single_post_includes_its_comments(): void
+    {
+        $post = Post::factory()->create(['status' => 'published']);
+        Comment::factory()->create(['post_id' => $post->id, 'body' => 'First!']);
+
+        $this->getJson("/api/v1/posts/{$post->id}")
+            ->assertOk()->assertJsonPath('data.comments.0.body', 'First!');
     }
 
     public function test_missing_post_returns_404(): void

@@ -17,7 +17,7 @@ class PostController extends Controller
         $search = $request->string('search')->trim()->toString();
 
         $posts = Post::with(['user', 'category'])
-            ->withCount('likes')
+            ->withCount(['likes', 'comments'])
             ->where('status', 'published')
             ->when($search !== '', fn ($query) => $query->where(fn ($q) => $q
                 ->where('title', 'like', "%{$search}%")

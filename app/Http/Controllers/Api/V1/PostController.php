@@ -35,7 +35,7 @@ class PostController extends Controller
     {
         Gate::forUser(auth('api')->user())->authorize('view', $post);
 
-        return new PostResource($post->load(['user', 'category']));
+        return new PostResource($post->load(['user', 'category', 'comments.user']));
     }
 
     public function store(PostRequest $request)

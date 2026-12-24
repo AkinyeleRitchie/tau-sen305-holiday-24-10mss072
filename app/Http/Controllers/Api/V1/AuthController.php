@@ -16,7 +16,10 @@ class AuthController extends Controller
 
         $user = User::create($data);
 
-        return $this->token(auth('api')->login($user), 201);
+        $response = $this->token(auth('api')->login($user), 201);
+
+        // Registration also returns the new user's details (password stays hidden)
+        return $response->setData(['user' => $user] + $response->getData(true));
     }
 
     public function login(LoginRequest $request): JsonResponse
