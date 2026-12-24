@@ -2,17 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\CommentRequest;
 use App\Models\Comment;
 use App\Models\Post;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 class CommentController extends Controller
 {
-    public function store(Request $request, Post $post)
+    public function store(CommentRequest $request, Post $post)
     {
         Gate::authorize('view', $post);
-        $data = $request->validate(['body' => ['required', 'string', 'max:2000']]);
+        $data = $request->validated();
 
         $request->user()->comments()->create($data + ['post_id' => $post->id]);
 

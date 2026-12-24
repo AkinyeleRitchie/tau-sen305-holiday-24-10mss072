@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\PostRequest;
 use App\Models\Category;
 use App\Models\Post;
 use Illuminate\Http\Request;
@@ -55,9 +56,9 @@ class PostController extends Controller
         return view('posts.form', ['post' => new Post, 'categories' => Category::orderBy('name')->get()]);
     }
 
-    public function store(Request $request)
+    public function store(PostRequest $request)
     {
-        $data = $this->validated($request);
+        $data = $request->safe()->except('image');
         $data['slug'] = Str::slug($data['title']).'-'.Str::lower(Str::random(5));
         $data['published_at'] = $data['status'] === 'published' ? now() : null;
 
@@ -77,10 +78,10 @@ class PostController extends Controller
         return view('posts.form', ['post' => $post, 'categories' => Category::orderBy('name')->get()]);
     }
 
-    public function update(Request $request, Post $post)
+    public function update(PostRequest $request, Post $post)
     {
         Gate::authorize('update', $post);
-        $data = $this->validated($request);
+        $data = $request->safe()->except('image');
         $data['published_at'] = $data['status'] === 'published' ? ($post->published_at ?? now()) : null;
         $old = $post->image;
         if ($request->hasFile('image')) {
@@ -101,19 +102,5 @@ class PostController extends Controller
         $post->delete();
 
         return redirect()->route('posts.mine')->with('success', 'Post deleted.');
-    }
-
-    private function validated(Request $request): array
-    {
-        $data = $request->validate([
-            'title' => ['required', 'string', 'max:200'],
-            'category_id' => ['required', 'exists:categories,id'],
-            'body' => ['required', 'string'],
-            'status' => ['required', 'in:draft,published'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-        ]);
-        unset($data['image']); // the stored path is added after the upload
-
-        return $data;
     }
 }

@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Http\Requests\CommentRequest;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\CommentResource;
 use App\Models\Comment;
 use App\Models\Post;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 class CommentController extends Controller
@@ -18,20 +18,20 @@ class CommentController extends Controller
         return CommentResource::collection($post->comments()->with('user')->oldest()->paginate(20));
     }
 
-    public function store(Request $request, Post $post)
+    public function store(CommentRequest $request, Post $post)
     {
         Gate::authorize('view', $post);
-        $data = $request->validate(['body' => ['required', 'string', 'max:2000']]);
+        $data = $request->validated();
 
         $comment = $request->user()->comments()->create($data + ['post_id' => $post->id]);
 
         return (new CommentResource($comment->load('user')))->response()->setStatusCode(201);
     }
 
-    public function update(Request $request, Comment $comment)
+    public function update(CommentRequest $request, Comment $comment)
     {
         Gate::authorize('update', $comment);
-        $comment->update($request->validate(['body' => ['required', 'string', 'max:2000']]));
+        $comment->update($request->validated());
 
         return new CommentResource($comment->load('user'));
     }

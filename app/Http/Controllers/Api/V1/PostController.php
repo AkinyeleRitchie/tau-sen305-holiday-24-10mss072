@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Http\Requests\PostRequest;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PostResource;
 use App\Models\Post;
@@ -37,9 +38,9 @@ class PostController extends Controller
         return new PostResource($post->load(['user', 'category']));
     }
 
-    public function store(Request $request)
+    public function store(PostRequest $request)
     {
-        $data = $request->validate($this->rules('required'));
+        $data = $request->validated();
         $data['slug'] = Str::slug($data['title']).'-'.Str::lower(Str::random(5));
         $data['published_at'] = $data['status'] === 'published' ? now() : null;
 
@@ -48,10 +49,10 @@ class PostController extends Controller
         return (new PostResource($post->load(['user', 'category'])))->response()->setStatusCode(201);
     }
 
-    public function update(Request $request, Post $post)
+    public function update(PostRequest $request, Post $post)
     {
         Gate::authorize('update', $post);
-        $data = $request->validate($this->rules('sometimes'));
+        $data = $request->validated();
 
         if (isset($data['status'])) {
             $data['published_at'] = $data['status'] === 'published' ? ($post->published_at ?? now()) : null;
@@ -67,15 +68,5 @@ class PostController extends Controller
         $post->delete();
 
         return response()->json(['message' => 'Post deleted.']);
-    }
-
-    private function rules(string $presence): array
-    {
-        return [
-            'title' => [$presence, 'required', 'string', 'max:200'],
-            'category_id' => [$presence, 'required', 'exists:categories,id'],
-            'body' => [$presence, 'required', 'string'],
-            'status' => [$presence, 'required', 'in:draft,published'],
-        ];
     }
 }
