@@ -11,6 +11,18 @@
     @endif
     <p class="mt-3" style="white-space:pre-line">{{ $post->body }}</p>
 
+    <div class="d-flex align-items-center gap-2 mb-3">
+        @auth
+            <form id="likeForm" method="POST" action="{{ route('posts.like', $post) }}">
+                @csrf
+                <button class="btn {{ $post->likes()->whereKey(auth()->id())->exists() ? 'btn-primary' : 'btn-outline-light' }}">♥ Like</button>
+            </form>
+        @else
+            <a href="{{ route('login') }}">Log in to like</a>
+        @endauth
+        <span id="likeCount">{{ $post->likes()->count() }} {{ Str::plural('like', $post->likes()->count()) }}</span>
+    </div>
+
     @can('update', $post)
         <div class="d-flex gap-2">
             <a class="btn btn-outline-light" href="{{ route('posts.edit', $post) }}">Edit post</a>
@@ -52,4 +64,29 @@
         <p>No comments yet.</p>
     @endforelse
 </div></div>
+
+<script>
+    // Like without reloading the page
+    document.getElementById('likeForm')?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const form = event.target;
+        const button = form.querySelector('button');
+        button.disabled = true;
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                headers: { Accept: 'application/json' },
+                body: new FormData(form),
+            });
+            if (!response.ok) throw new Error(response.status);
+            const { liked, count } = await response.json();
+            button.classList.toggle('btn-primary', liked);
+            button.classList.toggle('btn-outline-light', !liked);
+            document.getElementById('likeCount').textContent = `${count} ${count === 1 ? 'like' : 'likes'}`;
+        } catch (error) {
+            form.submit(); // fall back to a normal submit
+        }
+        button.disabled = false;
+    });
+</script>
 @endsection

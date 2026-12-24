@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Post;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class PostController extends Controller
@@ -15,6 +16,7 @@ class PostController extends Controller
         $search = $request->string('search')->trim()->toString();
 
         $posts = Post::with(['user', 'category'])
+            ->withCount('likes')
             ->where('status', 'published')
             ->when($search !== '', fn ($query) => $query->where(fn ($q) => $q
                 ->where('title', 'like', "%{$search}%")
@@ -27,7 +29,10 @@ class PostController extends Controller
 
         $categories = Category::orderBy('name')->get();
 
-        return view('home', compact('posts', 'categories', 'search'));
+        // no-store makes the back button fetch fresh like counts
+        return response()
+            ->view('home', compact('posts', 'categories', 'search'))
+            ->header('Cache-Control', 'no-store');
     }
 
     public function show(Post $post)
@@ -56,6 +61,10 @@ class PostController extends Controller
         $data['slug'] = Str::slug($data['title']).'-'.Str::lower(Str::random(5));
         $data['published_at'] = $data['status'] === 'published' ? now() : null;
 
+        if ($request->hasFile('image')) {
+            $data['image'] = $request->file('image')->store('posts', 'public');
+        }
+
         $post = $request->user()->posts()->create($data);
 
         return redirect()->route('posts.show', $post)->with('success', 'Post created.');
@@ -73,7 +82,15 @@ class PostController extends Controller
         Gate::authorize('update', $post);
         $data = $this->validated($request);
         $data['published_at'] = $data['status'] === 'published' ? ($post->published_at ?? now()) : null;
+        $old = $post->image;
+        if ($request->hasFile('image')) {
+            $data['image'] = $request->file('image')->store('posts', 'public');
+        }
         $post->update($data);
+
+        if (isset($data['image']) && $old) {
+            Storage::disk('public')->delete($old);
+        }
 
         return redirect()->route('posts.show', $post)->with('success', 'Post updated.');
     }
@@ -88,11 +105,15 @@ class PostController extends Controller
 
     private function validated(Request $request): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'title' => ['required', 'string', 'max:200'],
             'category_id' => ['required', 'exists:categories,id'],
             'body' => ['required', 'string'],
             'status' => ['required', 'in:draft,published'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
+        unset($data['image']); // the stored path is added after the upload
+
+        return $data;
     }
 }
