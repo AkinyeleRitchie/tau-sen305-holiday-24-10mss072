@@ -3,7 +3,7 @@
 
 @section('content')
 <div class="row justify-content-center"><div class="col-lg-8">
-<form class="card card-body" method="POST" action="{{ $post->exists ? route('posts.update', $post) : route('posts.store') }}">
+<form class="card card-body" method="POST" enctype="multipart/form-data" action="{{ $post->exists ? route('posts.update', $post) : route('posts.store') }}">
     @csrf
     @if ($post->exists) @method('PUT') @endif
     <h1 class="h3 mb-3">{{ $post->exists ? 'Edit post' : 'New post' }}</h1>
@@ -34,6 +34,11 @@
             @endforeach
         </select>
         @error('status') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="image">Cover picture (optional, up to 2 MB)</label>
+        <input class="form-control @error('image') is-invalid @enderror" id="image" type="file" name="image" accept="image/jpeg,image/png,image/webp">
+        @error('image') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
     <button class="btn btn-primary">Save post</button>
 </form>

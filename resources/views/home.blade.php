@@ -26,7 +26,10 @@
     <div class="row g-3">
         @forelse ($posts as $post)
             <div class="col-md-6">
-                <article class="card h-100">
+                <article class="card h-100 overflow-hidden">
+                    @if ($post->image)
+                        <img class="card-img-top object-fit-cover" src="{{ $post->coverUrl() }}" alt="" height="180" loading="lazy">
+                    @endif
                     <div class="card-body">
                         <h2 class="h4"><a href="{{ route('posts.show', $post) }}">{{ $post->title }}</a></h2>
                         <small class="text-stone">{{ $post->category->name }} · {{ $post->user->name }} · {{ $post->published_at?->format('M j, Y') }}</small>

@@ -2,6 +2,9 @@
 <html lang="en" data-bs-theme="dark">
 <head>
     <meta charset="utf-8">
+    <script>
+        try { document.documentElement.dataset.bsTheme = localStorage.getItem('draftlyTheme') || 'dark'; } catch (e) {}
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@hasSection('title')@yield('title') · @endif Draftly</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
@@ -71,6 +74,15 @@
         @media (prefers-reduced-motion: reduce) {
             body::before, body::after, main * { animation: none !important; }
         }
+        /* light mode */
+        #preloader { color: #fff; }
+        [data-bs-theme=light] { --bs-body-bg: #eef4fa; --bs-body-color: var(--navy); --bs-link-color-rgb: 3,32,61; }
+        [data-bs-theme=light] :is(.navbar, .card, .list-group-item, .alert) { background: rgba(255,255,255,.65); }
+        [data-bs-theme=light] .card { --bs-card-border-color: rgba(3,32,61,.15); box-shadow: 0 10px 30px rgba(3,32,61,.12); }
+        [data-bs-theme=light] :is(.form-control, .form-select) { background-color: #fff; border-color: rgba(3,32,61,.25); }
+        [data-bs-theme=light] .form-select option { background: #fff; }
+        [data-bs-theme=light] .btn-outline-light { color: var(--navy); border-color: var(--navy); }
+        [data-bs-theme=light] .text-stone { color: #2f6690; }
     </style>
     <noscript><style>#preloader { display: none !important; }</style></noscript>
 </head>
@@ -108,6 +120,7 @@
             <a class="navbar-brand brand me-auto d-flex align-items-center gap-2" href="{{ route('home') }}">
                 <img src="{{ asset('favicon.svg') }}" alt="" width="36" height="36">Draftly
             </a>
+            <button type="button" id="themeToggle" class="btn btn-outline-light btn-sm" aria-label="Switch between dark and light mode">🌓 Theme</button>
             @auth
                 <span>{{ auth()->user()->name }}</span>
                 <form method="POST" action="{{ route('logout') }}">@csrf <button class="btn btn-primary btn-sm">Log out</button></form>
@@ -124,5 +137,13 @@
         @endif
         @yield('content')
     </main>
+    <script>
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            const root = document.documentElement;
+            const next = root.dataset.bsTheme === 'light' ? 'dark' : 'light';
+            root.dataset.bsTheme = next;
+            try { localStorage.setItem('draftlyTheme', next); } catch (e) {}
+        });
+    </script>
 </body>
 </html>
