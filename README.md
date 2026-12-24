@@ -80,3 +80,7 @@ Status codes used: 200, 201, 401, 403, 404 and 422.
 
 - Postman collection: [`docs/api_collection.json`](docs/api_collection.json)
 - Screenshots of the web pages and JWT tests: [`screenshots/`](screenshots/)
+
+## Tests
+
+Run `php artisan test` (requires the `pdo_sqlite` extension).
