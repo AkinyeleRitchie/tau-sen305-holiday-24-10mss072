@@ -2,35 +2,40 @@
 @section('title', $post->exists ? 'Edit post' : 'New post')
 
 @section('content')
-<form class="card" style="max-width:40rem" method="POST" action="{{ $post->exists ? route('posts.update', $post) : route('posts.store') }}">
+<div class="row justify-content-center"><div class="col-lg-8">
+<form class="card card-body" method="POST" action="{{ $post->exists ? route('posts.update', $post) : route('posts.store') }}">
     @csrf
     @if ($post->exists) @method('PUT') @endif
-    <h1>{{ $post->exists ? 'Edit post' : 'New post' }}</h1>
-
-    <label for="title">Title</label>
-    <input id="title" name="title" value="{{ old('title', $post->title) }}">
-    @error('title') <small class="error">{{ $message }}</small> @enderror
-
-    <label for="category_id">Category</label>
-    <select id="category_id" name="category_id" style="width:100%; padding:.6rem">
-        @foreach ($categories as $category)
-            <option value="{{ $category->id }}" @selected(old('category_id', $post->category_id) == $category->id)>{{ $category->name }}</option>
-        @endforeach
-    </select>
-    @error('category_id') <small class="error">{{ $message }}</small> @enderror
-
-    <label for="body">Body</label>
-    <textarea id="body" name="body" rows="10" style="width:100%; padding:.6rem; font:inherit">{{ old('body', $post->body) }}</textarea>
-    @error('body') <small class="error">{{ $message }}</small> @enderror
-
-    <label for="status">Status</label>
-    <select id="status" name="status" style="width:100%; padding:.6rem">
-        @foreach (['draft', 'published'] as $status)
-            <option value="{{ $status }}" @selected(old('status', $post->status) === $status)>{{ ucfirst($status) }}</option>
-        @endforeach
-    </select>
-    @error('status') <small class="error">{{ $message }}</small> @enderror
-
-    <button>Save post</button>
+    <h1 class="h3 mb-3">{{ $post->exists ? 'Edit post' : 'New post' }}</h1>
+    <div class="mb-3">
+        <label class="form-label" for="title">Title</label>
+        <input class="form-control @error('title') is-invalid @enderror" id="title" name="title" value="{{ old('title', $post->title) }}">
+        @error('title') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="category_id">Category</label>
+        <select class="form-select @error('category_id') is-invalid @enderror" id="category_id" name="category_id">
+            @foreach ($categories as $category)
+                <option value="{{ $category->id }}" @selected(old('category_id', $post->category_id) == $category->id)>{{ $category->name }}</option>
+            @endforeach
+        </select>
+        @error('category_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="body">Body</label>
+        <textarea class="form-control @error('body') is-invalid @enderror" id="body" name="body" rows="10">{{ old('body', $post->body) }}</textarea>
+        @error('body') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="status">Status</label>
+        <select class="form-select @error('status') is-invalid @enderror" id="status" name="status">
+            @foreach (['draft', 'published'] as $status)
+                <option value="{{ $status }}" @selected(old('status', $post->status) === $status)>{{ ucfirst($status) }}</option>
+            @endforeach
+        </select>
+        @error('status') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    </div>
+    <button class="btn btn-primary">Save post</button>
 </form>
+</div></div>
 @endsection

@@ -1,37 +1,47 @@
 @extends('layouts.app')
 
 @section('content')
-    <h1>Latest posts</h1>
+    <h1 class="mb-3">Latest posts</h1>
 
     @auth
-        <p><a href="{{ route('posts.create') }}">+ New post</a> · <a href="{{ route('posts.mine') }}">My posts</a></p>
+        <div class="d-flex gap-2 mb-3">
+            <a class="btn btn-primary" href="{{ route('posts.create') }}">+ New post</a>
+            <a class="btn btn-outline-light" href="{{ route('posts.mine') }}">My posts</a>
+        </div>
     @endauth
 
-    <form method="GET" action="{{ route('home') }}" style="display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:1.5rem">
-        <input name="search" value="{{ $search }}" placeholder="Search posts..." aria-label="Search posts" style="flex:1; width:auto">
-        <select name="category" aria-label="Category" style="padding:.6rem; border-radius:8px; font:inherit">
-            <option value="">All categories</option>
-            @foreach ($categories as $category)
-                <option value="{{ $category->slug }}" @selected(request('category') === $category->slug)>{{ $category->name }}</option>
-            @endforeach
-        </select>
-        <button>Search</button>
-        <a href="{{ route('home') }}" style="align-self:center">Clear</a>
+    <form class="row g-2 mb-4" method="GET" action="{{ route('home') }}">
+        <div class="col-md"><input class="form-control" name="search" value="{{ $search }}" placeholder="Search posts..." aria-label="Search posts"></div>
+        <div class="col-md-3">
+            <select class="form-select" name="category" aria-label="Category">
+                <option value="">All categories</option>
+                @foreach ($categories as $category)
+                    <option value="{{ $category->slug }}" @selected(request('category') === $category->slug)>{{ $category->name }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="col-auto"><button class="btn btn-primary">Search</button> <a class="btn btn-link" href="{{ route('home') }}">Clear</a></div>
     </form>
 
-    @forelse ($posts as $post)
-        <article style="border:2px solid var(--stone); border-radius:12px; padding:0 1.25rem; margin-bottom:1rem">
-            <h2><a href="{{ route('posts.show', $post) }}">{{ $post->title }}</a></h2>
-            <small style="color:var(--stone)">{{ $post->category->name }} · {{ $post->user->name }} · {{ $post->published_at?->format('M j, Y') }}</small>
-            <p>{{ Str::limit($post->body, 150) }}</p>
-        </article>
-    @empty
-        <p>No posts found.</p>
-    @endforelse
+    <div class="row g-3">
+        @forelse ($posts as $post)
+            <div class="col-md-6">
+                <article class="card h-100">
+                    <div class="card-body">
+                        <h2 class="h4"><a href="{{ route('posts.show', $post) }}">{{ $post->title }}</a></h2>
+                        <small class="text-stone">{{ $post->category->name }} · {{ $post->user->name }} · {{ $post->published_at?->format('M j, Y') }}</small>
+                        <p class="mt-2 mb-0">{{ Str::limit($post->body, 150) }}</p>
+                    </div>
+                </article>
+            </div>
+        @empty
+            <p>No posts found.</p>
+        @endforelse
+    </div>
 
-    <p style="display:flex; justify-content:space-between">
-        <span>@unless ($posts->onFirstPage()) <a href="{{ $posts->previousPageUrl() }}">← Newer</a> @endunless</span>
+    <div class="d-flex justify-content-between align-items-center mt-4">
+        <span>@unless ($posts->onFirstPage()) <a class="btn btn-outline-light" href="{{ $posts->previousPageUrl() }}">← Newer</a> @endunless</span>
         <span>Page {{ $posts->currentPage() }} of {{ $posts->lastPage() }}</span>
-        <span>@if ($posts->hasMorePages()) <a href="{{ $posts->nextPageUrl() }}">Older →</a> @endif</span>
-    </p>
+        <span>@if ($posts->hasMorePages()) <a class="btn btn-outline-light" href="{{ $posts->nextPageUrl() }}">Older →</a> @endif</span>
+    </div>
 @endsection
