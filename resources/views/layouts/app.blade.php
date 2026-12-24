@@ -6,6 +6,8 @@
     <title>@hasSection('title')@yield('title') · @endif Draftly</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,700;1,700&display=swap">
     <style>
         :root { --navy: #03203D; --stone: #639CC5; --scarlet: #EB2F33; }
         [data-bs-theme=dark] { --bs-body-bg: var(--navy); --bs-body-color: #fff; --bs-border-color: var(--stone); --bs-link-color-rgb: 255,255,255; --bs-link-hover-color-rgb: 99,156,197; }
@@ -22,6 +24,53 @@
         #preloader span:nth-child(even) { color: var(--stone); }
         #preloader span:first-child { color: var(--scarlet); }
         @keyframes write { from { opacity: 0; transform: translateY(30px) rotate(-20deg); } to { opacity: 1; transform: none; } }
+        /* fonts */
+        body { font-family: 'Lora', Georgia, serif; line-height: 1.75; min-height: 100vh; }
+        h1, h2, .brand, #preloader span { font-family: 'Playfair Display', Georgia, serif !important; }
+        #preloader span { font-size: clamp(2.25rem, 9vw, 3.25rem); }
+
+        /* drifting colour behind the glass */
+        body::before, body::after { content: ""; position: fixed; z-index: -1; width: 55vmax; height: 55vmax; border-radius: 50%; pointer-events: none; animation: drift 16s ease-in-out infinite alternate; }
+        body::before { top: -20vmax; left: -15vmax; background: radial-gradient(circle, rgba(99,156,197,.55), transparent 65%); }
+        body::after { bottom: -22vmax; right: -15vmax; background: radial-gradient(circle, rgba(235,47,51,.38), transparent 65%); animation-delay: -8s; }
+        @keyframes drift { to { transform: translate(14vw, 10vh) scale(1.2); } }
+
+        /* glass */
+        .navbar, .card, .list-group-item, .alert { background: rgba(255,255,255,.07); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+        .card { --bs-card-bg: rgba(255,255,255,.07); --bs-card-border-color: rgba(255,255,255,.18); --bs-card-border-width: 1px; border-radius: 1.25rem; box-shadow: 0 10px 35px rgba(0,0,0,.3); }
+        .navbar { position: sticky; top: 0; z-index: 10; border-bottom: 1px solid rgba(255,255,255,.15); }
+        .form-control, .form-select { background-color: rgba(255,255,255,.08); border-color: rgba(255,255,255,.25); border-radius: .75rem; transition: .25s; }
+        .form-control:focus, .form-select:focus { background-color: rgba(255,255,255,.14); border-color: var(--stone); box-shadow: 0 0 0 .25rem rgba(99,156,197,.35); }
+        .form-select option { background: var(--navy); }
+
+        /* hover */
+        a { text-decoration: none; transition: color .25s; }
+        .card { transition: translate .3s, box-shadow .3s, border-color .3s; }
+        article.card:hover, form.card:hover { translate: 0 -6px; border-color: var(--stone); box-shadow: 0 18px 45px rgba(99,156,197,.3); }
+        article.card h2 a::after { content: ""; position: absolute; inset: 0; }
+        article.card:hover h2 a { color: var(--scarlet); }
+        .btn { border-radius: 999px; transition: translate .2s, box-shadow .2s, background-color .2s, color .2s; }
+        .btn:hover { translate: 0 -2px; box-shadow: 0 8px 20px rgba(0,0,0,.35); }
+        .btn-primary:hover { box-shadow: 0 8px 22px rgba(235,47,51,.55); }
+        .btn-outline-light:hover { background: var(--stone); border-color: var(--stone); color: var(--navy); }
+        .navbar a:not(.brand) { background: linear-gradient(var(--scarlet), var(--scarlet)) left bottom / 0 2px no-repeat; transition: background-size .3s, color .25s; }
+        .navbar a:not(.brand):hover { background-size: 100% 2px; color: var(--stone); }
+        .brand img { transition: rotate .4s, scale .4s; }
+        .brand:hover img { rotate: -10deg; scale: 1.15; }
+        .list-group-item:hover { background: rgba(99,156,197,.3); }
+
+        /* entrance */
+        main h1, main .card, main .list-group-item { animation: rise .7s ease-out backwards; }
+        main .row > :nth-child(2) .card { animation-delay: .1s; }
+        main .row > :nth-child(3) .card { animation-delay: .2s; }
+        main .row > :nth-child(4) .card { animation-delay: .3s; }
+        main .row > :nth-child(5) .card { animation-delay: .4s; }
+        main .row > :nth-child(6) .card { animation-delay: .5s; }
+        @keyframes rise { from { opacity: 0; transform: translateY(28px); } }
+
+        @media (prefers-reduced-motion: reduce) {
+            body::before, body::after, main * { animation: none !important; }
+        }
     </style>
     <noscript><style>#preloader { display: none !important; }</style></noscript>
 </head>
