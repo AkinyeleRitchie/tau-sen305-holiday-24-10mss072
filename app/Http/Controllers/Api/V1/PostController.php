@@ -11,12 +11,23 @@ use Illuminate\Support\Str;
 
 class PostController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        return PostResource::collection(Post::with(['user', 'category'])
+        $search = $request->string('search')->trim()->toString();
+        $category = $request->string('category')->toString();
+
+        $posts = Post::with(['user', 'category'])
             ->where('status', 'published')
+            ->when($search !== '', fn ($query) => $query->where(fn ($q) => $q
+                ->where('title', 'like', "%{$search}%")
+                ->orWhere('body', 'like', "%{$search}%")))
+            ->when($category !== '', fn ($query) => $query->whereHas(
+                'category', fn ($q) => $q->where('slug', $category)))
             ->latest('published_at')
-            ->paginate(10));
+            ->paginate(10)
+            ->withQueryString();
+
+        return PostResource::collection($posts);
     }
 
     public function show(Post $post)

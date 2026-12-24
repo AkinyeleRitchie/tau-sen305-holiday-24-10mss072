@@ -26,7 +26,7 @@ Route::get('/posts/{post}', [PostController::class, 'show']);
 
 Route::middleware('auth:api')->group(function () {
     Route::post('/posts', [PostController::class, 'store']);
-    Route::put('/posts/{post}', [PostController::class, 'update']);
+    Route::match(['put', 'patch'], '/posts/{post}', [PostController::class, 'update']);
     Route::delete('/posts/{post}', [PostController::class, 'destroy']);
 });
 
